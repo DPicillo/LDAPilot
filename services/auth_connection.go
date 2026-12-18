@@ -487,6 +487,7 @@ type exportProfile struct {
 	TLSPinnedInfo     map[string]models.PinnedCertificateInfo `json:"tlsPinnedInfo,omitempty"`
 	PasswordPolicy    string                                  `json:"passwordPolicy,omitempty"`
 	PasswordScheme    string                                  `json:"passwordScheme,omitempty"`
+	ExtraAttributes   []string                                `json:"extraAttributes,omitempty"`
 
 	// Password is only read: files exported by older LDAPilot versions
 	// contained plaintext passwords. It is never written.
@@ -526,6 +527,7 @@ func exportProfiles(profiles []models.ConnectionProfile) []exportProfile {
 			TLSPinnedInfo:     maps.Clone(p.TLSPinnedInfo),
 			PasswordPolicy:    p.PasswordPolicy,
 			PasswordScheme:    p.PasswordScheme,
+			ExtraAttributes:   slices.Clone(p.ExtraAttributes),
 		})
 	}
 	return out
@@ -564,6 +566,7 @@ func importProfile(imp exportProfile) models.ConnectionProfile {
 		TLSPinnedInfo:     maps.Clone(imp.TLSPinnedInfo),
 		PasswordPolicy:    imp.PasswordPolicy,
 		PasswordScheme:    imp.PasswordScheme,
+		ExtraAttributes:   slices.Clone(imp.ExtraAttributes),
 	}
 	if normalizePasswordPolicySettings(&p) != nil {
 		p.PasswordPolicy, p.PasswordScheme = "", "" // unknown setting: auto

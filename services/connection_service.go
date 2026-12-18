@@ -575,4 +575,5 @@ func clampProfileSettings(p *models.ConnectionProfile) {
 	case p.Timeout > ldap.MaxProfileTimeout:
 		p.Timeout = ldap.MaxProfileTimeout
 	}
+	p.ExtraAttributes = ldap.NormalizeExtraAttributes(p.ExtraAttributes)
 }

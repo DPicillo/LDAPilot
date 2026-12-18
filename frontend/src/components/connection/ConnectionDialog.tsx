@@ -21,6 +21,7 @@ import { AuthSettings } from './AuthSettings'
 import { TLSTrustSettings } from './TLSTrustSettings'
 import { ConnectionTestResultView } from './ConnectionTestResultView'
 import { PasswordStorageSettings } from './PasswordStorageSettings'
+import { ExtraAttributesSettings } from './ExtraAttributesSettings'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { connectAndBrowse } from './connectFlow'
 import { useServerHostName } from './useServerHostName'
@@ -614,6 +615,7 @@ export function ConnectionDialog({ profile, onSave, onClose, clone = false, init
             label="Disable referral chasing"
             description="Avoids cross-domain lookups in AD forests."
           />
+          <ExtraAttributesSettings form={form} update={updateField} connected={connected} />
       </Disclosure>
       </div>
 

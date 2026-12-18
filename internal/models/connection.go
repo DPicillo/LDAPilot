@@ -118,6 +118,12 @@ type ConnectionProfile struct {
 	// type). See ldap.ResolvePasswordPolicy.
 	PasswordPolicy string `json:"passwordPolicy,omitempty"`
 	PasswordScheme string `json:"passwordScheme,omitempty"`
+
+	// ExtraAttributes are attributes requested by name whenever an entry is
+	// opened, next to "*" and "+": constructed and operational attributes
+	// that some servers only return on request (see ldap.RequestedAttrs).
+	// Vendor-neutral: the user picks them from the schema or types them.
+	ExtraAttributes []string `json:"extraAttributes,omitempty"`
 }
 
 // ConnectionExportResult reports ConnectionService.ExportConnections: the

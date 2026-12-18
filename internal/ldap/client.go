@@ -81,6 +81,7 @@ func (c *Client) applySettings(profile models.ConnectionProfile) {
 	c.profile.DisableReferrals = profile.DisableReferrals
 	c.profile.PasswordPolicy = profile.PasswordPolicy
 	c.profile.PasswordScheme = profile.PasswordScheme
+	c.profile.ExtraAttributes = NormalizeExtraAttributes(profile.ExtraAttributes)
 	timeout := profileTimeout(c.profile)
 	c.profMu.Unlock()
 
@@ -424,7 +425,7 @@ func (c *Client) GetEntry(dn string) (*models.LDAPEntry, error) {
 		goldap.NeverDerefAliases,
 		0, 0, false,
 		"(objectClass=*)",
-		[]string{"*", "+"},
+		RequestedAttrs(c.Profile().ExtraAttributes),
 		nil,
 	)
 

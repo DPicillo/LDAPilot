@@ -32,6 +32,12 @@ export interface ConnectionProfile {
   readOnly: boolean;
   disableReferrals: boolean;
   /**
+   * Attribute names requested next to `*` and `+` whenever an entry is opened
+   * (constructed / operational attributes a server returns only on request).
+   * Picked from the schema or typed; vendor-neutral.
+   */
+  extraAttributes?: string[];
+  /**
    * Ask for the password on every Connect / Reconnect (simple bind with a
    * DN, NTLM, Kerberos with a password): none is stored, a typed one is
    * used for that connect only. Go drops it for methods without a password.

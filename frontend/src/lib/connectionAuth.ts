@@ -6,6 +6,7 @@
 import type { AuthMethod, ConnectionProfile, TLSMode } from '../types/ldap';
 import type { AuthEnvironment, CertProblemKind, CertificateInfo, ConnectionTestResult, PinnedCertificateInfo, TLSVerification } from '../types/auth';
 import { splitDN } from './dn.ts';
+import { normalizeExtraAttributes } from './extraAttributes.ts';
 
 export interface AuthMethodInfo {
   value: AuthMethod;
@@ -383,6 +384,8 @@ export function cleanProfileForSave(form: ConnectionProfile): ConnectionProfile 
   if (p.tlsPinnedCerts) {
     p.tlsPinnedCerts = p.tlsPinnedCerts.map((fp) => normalizeFingerprint(fp) ?? fp);
   }
+  const extra = normalizeExtraAttributes(p.extraAttributes);
+  p.extraAttributes = extra.length ? extra : undefined;
   return p;
 }
 

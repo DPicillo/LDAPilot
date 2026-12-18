@@ -99,7 +99,7 @@ interface AttributeTableProps {
 }
 
 // Attribute type detection
-const TIME_ATTRS = new Set(['createtimestamp', 'modifytimestamp', 'pwdchangedtime', 'whenchanged', 'whencreated', 'accountexpires', 'lastlogon', 'lastlogontimestamp', 'pwdlastset', 'badpasswordtime', 'lockouttime', 'lastlogoff', 'pwdaccountlockedtime', 'pwdfailuretime', 'passwordexpirationtime']);
+const TIME_ATTRS = new Set(['createtimestamp', 'modifytimestamp', 'pwdchangedtime', 'whenchanged', 'whencreated', 'accountexpires', 'lastlogon', 'lastlogontimestamp', 'pwdlastset', 'badpasswordtime', 'lockouttime', 'lastlogoff', 'pwdaccountlockedtime', 'pwdfailuretime', 'passwordexpirationtime', 'msds-userpasswordexpirytimecomputed']);
 const IMAGE_ATTRS = new Set(['jpegphoto', 'thumbnailphoto', 'photo']);
 const FLAGS_ATTRS: Record<string, Record<number, string>> = {
   useraccountcontrol: Object.fromEntries(UAC_FLAGS.map((f) => [f.bit, f.name])),
@@ -144,10 +144,14 @@ const MAX_BINARY_VALUES_SHOWN = 50;
 
 type AttrType = 'password' | 'time' | 'image' | 'certificate' | 'flags' | 'enum' | 'dn-reference' | 'binary' | 'text';
 
-function getAttrType(name: string, binary = false): AttrType {
+/** LDAP Generalized Time (RFC 4517): any attribute of this syntax is a date, whatever its name or server. */
+const GENERALIZED_TIME_SYNTAX = '1.3.6.1.4.1.1466.115.121.1.24';
+
+/** `syntax` is the attribute type's schema syntax OID (optional; names alone decide without a schema). */
+function getAttrType(name: string, binary = false, syntax?: string): AttrType {
   const lower = name.toLowerCase();
   if (PASSWORD_ATTRS.has(lower) || isSensitiveAttributeName(name)) return 'password';
-  if (TIME_ATTRS.has(lower)) return 'time';
+  if (TIME_ATTRS.has(lower) || (!binary && syntax?.split('{')[0] === GENERALIZED_TIME_SYNTAX)) return 'time';
   if (IMAGE_ATTRS.has(lower)) return 'image';
   if (binaryKind(name) === 'certificate') return 'certificate';
   if (binary) return 'binary';
@@ -172,8 +176,8 @@ function useElementWidth(ref: { readonly current: HTMLElement | null }): number 
 }
 
 /** Raw values only where the Value column shows an interpretation. */
-function rawText(attr: LDAPAttribute): string {
-  const t = getAttrType(attr.name, attr.binary);
+function rawText(attr: LDAPAttribute, syntax?: string): string {
+  const t = getAttrType(attr.name, attr.binary, syntax);
   return t === 'time' || t === 'flags' || t === 'enum' ? attr.values.join(', ') : '';
 }
 
@@ -547,7 +551,7 @@ export function AttributeTable({
   // the value's tooltip (RW1-E-13: at 1100 px the Value column was 230 px, certificate cards
   // and photo metadata wrapped every few characters).
   const tableWidth = useElementWidth(rootRef);
-  const anyRaw = useMemo(() => attributes.some((a) => rawText(a) !== ''), [attributes]);
+  const anyRaw = useMemo(() => attributes.some((a) => rawText(a, schemaOf(a.name)?.syntax) !== ''), [attributes, schemaOf]);
   const hasRaw = anyRaw && showRawColumn(tableWidth);
 
   const columns: DataTableColumn<LDAPAttribute>[] = [
@@ -654,8 +658,8 @@ export function AttributeTable({
         }
         return (
           // Row height follows the density token (24 / 28 incl. the 1px border, SPEC 11.5).
-          <div className="py-[calc((var(--table-row-h)-17px)/2)] whitespace-normal min-w-0" title={!hasRaw && anyRaw ? rawText(attr) || undefined : undefined}>
-            <AttrValueRenderer attr={attr} onNavigateDN={onNavigateDN} highlight={filter} profileId={profileId} objectSid={objectSid} />
+          <div className="py-[calc((var(--table-row-h)-17px)/2)] whitespace-normal min-w-0" title={!hasRaw && anyRaw ? rawText(attr, schemaOf(attr.name)?.syntax) || undefined : undefined}>
+            <AttrValueRenderer attr={attr} syntax={schemaOf(attr.name)?.syntax} onNavigateDN={onNavigateDN} highlight={filter} profileId={profileId} objectSid={objectSid} />
           </div>
         );
       },
@@ -666,9 +670,9 @@ export function AttributeTable({
           header: 'Raw',
           width: 170,
           minWidth: 80,
-          value: rawText,
+          value: (a: LDAPAttribute) => rawText(a, schemaOf(a.name)?.syntax),
           cell: (a: LDAPAttribute) => {
-            const raw = rawText(a);
+            const raw = rawText(a, schemaOf(a.name)?.syntax);
             return raw ? <div className="py-[calc((var(--table-row-h)-17px)/2)] whitespace-normal wrap-anywhere font-mono text-xs text-muted-foreground">{raw}</div> : null;
           },
         } satisfies DataTableColumn<LDAPAttribute>]
@@ -1104,7 +1108,7 @@ function RowMenuItems({
 function NameCell({ attr, schema, highlight, managed }: { attr: LDAPAttribute; schema?: SchemaAttribute; highlight: string; managed: boolean }) {
   const name = (
     <span className="flex items-center gap-1 min-w-0 py-[calc((var(--table-row-h)-17px)/2)] font-mono text-muted-foreground" tabIndex={schema ? -1 : undefined}>
-      <AttrIcon type={getAttrType(attr.name, attr.binary)} />
+      <AttrIcon type={getAttrType(attr.name, attr.binary, schema?.syntax)} />
       <span className="truncate">
         <HighlightText text={attr.name} highlight={highlight} />
       </span>
@@ -1199,6 +1203,7 @@ function interpretTime(value: string, attrName: string): { text: string; relativ
   const lower = attrName.toLowerCase();
   if (lower === 'pwdlastset' && value === '0') return { text: 'Must change at next logon' };
   if (lower === 'accountexpires' && (value === '0' || value === '9223372036854775807')) return { text: 'Never' };
+  if (lower === 'msds-userpasswordexpirytimecomputed' && value === '9223372036854775807') return { text: 'Never' };
   if (lower === 'lockouttime' && value === '0') return { text: 'Not locked out' };
   if ((lower === 'lastlogon' || lower === 'lastlogontimestamp' || lower === 'badpasswordtime' || lower === 'lastlogoff') && value === '0') return { text: 'Never' };
   if (lower === 'pwdaccountlockedtime' && value === '000001010000Z') return { text: 'Locked permanently (disabled)' };
@@ -1218,8 +1223,10 @@ function uacSummary(n: number): string {
   return '';
 }
 
-function AttrValueRenderer({ attr, onNavigateDN, highlight, profileId, objectSid }: {
+function AttrValueRenderer({ attr, syntax, onNavigateDN, highlight, profileId, objectSid }: {
   attr: LDAPAttribute;
+  /** The attribute type's schema syntax OID, when the schema is known. */
+  syntax?: string;
   onNavigateDN?: (dn: string) => void;
   highlight?: string;
   /** For primaryGroupID: the entry's connection and objectSid (the group is looked up by its SID). */
@@ -1227,7 +1234,7 @@ function AttrValueRenderer({ attr, onNavigateDN, highlight, profileId, objectSid
   objectSid?: string;
 }) {
   const [showPassword, setShowPassword] = useState(false);
-  const type = getAttrType(attr.name);
+  const type = getAttrType(attr.name, false, syntax);
 
   // objectClass: one Badge per class, toned by object kind
   if (attr.name.toLowerCase() === 'objectclass') {
