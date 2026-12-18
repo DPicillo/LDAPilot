@@ -24,8 +24,8 @@
   </Dependencies>
 
   <Resources>
-    <Resource Language="en-us" />
-    <Resource Language="de-de" />
+    <Resource Language="en" />
+    <Resource Language="de" />
   </Resources>
 
   <Applications>
