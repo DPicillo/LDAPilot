@@ -65,7 +65,7 @@ Always pass `/ALLUSERS` or `/CURRENTUSER`; without either the setup keeps the mo
 
 The uninstaller returns 0 when done and non-zero otherwise (e.g. 1 while LDAPilot runs; nothing is removed then). It returns after the files are gone.
 
-**Detection rule**: registry key `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2216036E-00F6-49B8-9C8F-D331676AFF43}_is1` (64-bit view, not `WOW6432Node`; per user the same key under `HKCU`), value `DisplayVersion` (e.g. `0.6.0`), compared as a version. Alternatively the file version of `C:\Program Files\LDAPilot\LDAPilot.exe`. The key also has `InstallLocation`, `UninstallString` and `QuietUninstallString`.
+**Detection rule**: registry key `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{2216036E-00F6-49B8-9C8F-D331676AFF43}_is1` (64-bit view, not `WOW6432Node`; per user the same key under `HKCU`), value `DisplayVersion` (e.g. `0.7.0`), compared as a version. Alternatively the file version of `C:\Program Files\LDAPilot\LDAPilot.exe`. The key also has `InstallLocation`, `UninstallString` and `QuietUninstallString`.
 
 **LDAPilot running**: a silent setup stops with exit code 7 and changes nothing; the uninstaller refuses. This works across Windows sessions (setup as SYSTEM, LDAPilot in the user's session). Schedule the deployment for when LDAPilot is closed, or retry later (Intune: map 7 to "Retry"). A restart is never needed.
 
@@ -91,12 +91,12 @@ The uninstaller returns 0 when done and non-zero otherwise (e.g. 1 while LDAPilo
 # Debian, Ubuntu
 sudo DEBIAN_FRONTEND=noninteractive apt-get install -y ./LDAPilot-linux-amd64.deb
 sudo apt-get remove -y ldapilot
-dpkg-query -W -f='${Version}' ldapilot        # 0.6.0-1
+dpkg-query -W -f='${Version}' ldapilot        # 0.7.0-1
 
 # Fedora, RHEL / Rocky / Alma (10: first  dnf install -y epel-release)
 sudo dnf -y install ./LDAPilot-linux-amd64.rpm         # RHEL 9: LDAPilot-linux-amd64.el9.rpm
 sudo dnf -y remove ldapilot
-rpm -q --qf '%{VERSION}' ldapilot               # 0.6.0
+rpm -q --qf '%{VERSION}' ldapilot               # 0.7.0
 
 # openSUSE (the packages are not signed yet)
 sudo zypper -n install --allow-unsigned-rpm ./LDAPilot-linux-amd64.rpm

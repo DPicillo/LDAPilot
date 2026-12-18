@@ -2,6 +2,20 @@
 
 All notable changes to LDAPilot are listed here. Versions follow [Semantic Versioning](https://semver.org/); dates are UTC.
 
+## [0.7.0] - 2026-12-18
+
+Additional attributes per connection, and everything needed to publish LDAPilot in the Microsoft Store.
+
+### Connections
+- **Additional attributes per connection** (Advanced settings). Some servers return constructed or operational attributes only when they are named, for example `msDS-UserPasswordExpiryTimeComputed` on Active Directory or `pwdChangedTime` where `+` does not list it. The names you add are requested together with `*` and `+` whenever an entry is opened, and apply to an open connection as soon as you save.
+- While the connection is open the field searches the schema (any server): type a few letters, operational attributes come first, Enter adds the highlighted one. A name the schema does not list can still be added as `Add "name"`. Without a connection the field is a plain tag input: Enter, comma, space or a pasted list make chips, Backspace removes the last one, invalid names are marked at once.
+- The attribute table shows every attribute of the schema syntax Generalized Time as a date, not only a fixed list of names.
+
+### Microsoft Store
+- Preparation for a Microsoft Store release as an MSIX package (the Store signs it, no code-signing certificate needed): manifest template, build script, generated logos and listing images, and the English and German listing texts, all in `build/windows/store/`.
+- [docs/privacy.md](docs/privacy.md): the privacy policy. LDAPilot has no telemetry, no account and no update check; data goes only to the directory servers you configure and, if you set it up, to your AI provider.
+- Light-theme screenshots in `assets/`.
+
 ## [0.6.0] - 2026-11-13
 
 This release is mostly about getting LDAPilot onto a computer and getting data in and out of a directory: real installers for Windows and Linux, an LDIF import that adapts a file instead of refusing it, and much shorter waits in large directories.
