@@ -1,0 +1,8 @@
+{
+  "_comment": "Product identity of the reserved Store product (Partner Center > Product management > Product identity). Not secret: it is written into the public package manifest.",
+  "storeProductId": "9PL2VMSQ048D",
+  "identityName": "DavidPicillo.LDAPilotLDAPBrowserDirectoryAdmin",
+  "publisher": "CN=408136DD-8F86-446F-89AB-73AE26FB874D",
+  "publisherDisplayName": "David Picillo",
+  "packageFamilyName": "DavidPicillo.LDAPilotLDAPBrowserDirectoryAdmin_mtdanwpffwrr4"
+}
