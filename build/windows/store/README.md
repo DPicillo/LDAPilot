@@ -57,3 +57,7 @@ Everything to publish LDAPilot in the Microsoft Store as a signed MSIX that
   (This changes the public repository: run it only when you want it.)
 - After the first release, ask users for **Store ratings** and link the Store page from the README; both raise the
   ranking more than any wording.
+
+## Build in CI
+
+The Windows job of `.github/workflows/ci.yml` runs `build-msix.ps1` on every build and uploads the unsigned package as the run artifact `ldapilot-store-msix` (30 days). Download it from the run of the release tag and upload it in Partner Center > Packages. It is not attached to the GitHub release.

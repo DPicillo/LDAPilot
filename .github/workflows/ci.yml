@@ -186,6 +186,26 @@ jobs:
         shell: powershell
         run: .\scripts\windows-setup-smoke.ps1 -Setup build\windows\setup\out\LDAPilot-windows-amd64-installer.exe -Exe build\bin\LDAPilot.exe
 
+      # The unsigned package for the Microsoft Store (Microsoft signs it on
+      # certification). Not part of the GitHub release: download it from the run's
+      # artifacts and upload it in Partner Center > Packages.
+      - name: Microsoft Store package (MSIX)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          ./build/windows/store/build-msix.ps1
+          New-Item -ItemType Directory -Force store-msix | Out-Null
+          Copy-Item build/windows/store/out/*.msix store-msix/
+          Get-ChildItem store-msix
+
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Windows'
+        with:
+          name: ldapilot-store-msix
+          path: store-msix/*.msix
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Collect the files
         run: |
           mkdir -p out
