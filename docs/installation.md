@@ -14,6 +14,8 @@ Every [release](https://github.com/DPicillo/LDAPilot/releases) carries these fil
 
 The builds are not code-signed yet.
 
+On Windows LDAPilot is also in the **[Microsoft Store](https://apps.microsoft.com/detail/9PL2VMSQ048D)** (product ID `9PL2VMSQ048D`): signed by Microsoft, installed per user without administrator rights and updated by the Store (`winget install --id 9PL2VMSQ048D --source msstore`; in Intune as a *Microsoft Store app (new)*).
+
 Settings (connection profiles, the key of the stored passwords, AI chats) are always per user: `%APPDATA%\LDAPilot`, `~/.config/LDAPilot`, `~/Library/Application Support/LDAPilot`. Installing, updating or uninstalling never touches them. LDAPilot does not update itself and sends nothing home; the installed version is the one you deployed.
 
 ## Windows

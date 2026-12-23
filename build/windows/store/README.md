@@ -3,6 +3,8 @@
 Everything to publish LDAPilot in the Microsoft Store as a signed MSIX that
 **Microsoft signs for you** (no code-signing certificate needed).
 
+Live: <https://apps.microsoft.com/detail/9PL2VMSQ048D> (linked from the README and every release's notes).
+
 | File | Purpose |
 |---|---|
 | `listing.en.md`, `listing.de.md` | Store texts, search terms, captions, age rating, links (copy into Partner Center) |

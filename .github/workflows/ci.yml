@@ -311,10 +311,14 @@ jobs:
           [ -s notes.md ] || echo "LDAPilot $TAG" > notes.md
           cat >> notes.md <<'NOTES'
 
+          ### Install
+          **Windows: [LDAPilot in the Microsoft Store](https://apps.microsoft.com/detail/9PL2VMSQ048D)** (recommended: no administrator rights, automatic updates), or `winget install --id 9PL2VMSQ048D --source msstore`. The Store version follows once Microsoft has certified it.
+
           ### Downloads
           | Platform | File | For |
           |---|---|---|
-          | **Windows** (amd64) | `LDAPilot-windows-amd64-installer.exe` | Setup for all users (administrator, software distribution) or just you (no admin rights); silent with `/VERYSILENT /ALLUSERS` or `/VERYSILENT /CURRENTUSER`. Installs the WebView2 runtime if it is missing. |
+          | **Windows** (amd64) | [Microsoft Store](https://apps.microsoft.com/detail/9PL2VMSQ048D) | Recommended: just you, no admin rights, automatic updates; or `winget install --id 9PL2VMSQ048D --source msstore` |
+          | | `LDAPilot-windows-amd64-installer.exe` | Setup for all users (administrator, software distribution) or just you (no admin rights); silent with `/VERYSILENT /ALLUSERS` or `/VERYSILENT /CURRENTUSER`. Installs the WebView2 runtime if it is missing. |
           | | `LDAPilot-windows-amd64.exe` | Portable, nothing installed |
           | **Linux** (amd64) | `LDAPilot-linux-amd64.deb` | Debian 12+, Ubuntu 22.04+ |
           | | `LDAPilot-linux-amd64.rpm` | Fedora, openSUSE, RHEL / Rocky / Alma 10 (with EPEL) |

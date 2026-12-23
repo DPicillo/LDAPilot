@@ -142,7 +142,17 @@ LDAPilot is an open-source alternative to classic LDAP clients such as Apache Di
 
 ### Windows
 
-Download and run **[LDAPilot-windows-amd64-installer.exe](https://github.com/DPicillo/LDAPilot/releases/latest/download/LDAPilot-windows-amd64-installer.exe)**. The setup asks whether to install for you only (no admin rights needed) or for all users, and adds the WebView2 runtime if it is missing.
+**Recommended: [LDAPilot in the Microsoft Store](https://apps.microsoft.com/detail/9PL2VMSQ048D).** It installs for your user without administrator rights, and the Store keeps it up to date.
+
+<a href="https://apps.microsoft.com/detail/9PL2VMSQ048D?referrer=appbadge&mode=direct"><img src="https://get.microsoft.com/images/en-us%20dark.svg" width="200" alt="Get it from Microsoft"></a>
+
+Or from a terminal:
+
+```powershell
+winget install --id 9PL2VMSQ048D --source msstore
+```
+
+Without the Store, download and run **[LDAPilot-windows-amd64-installer.exe](https://github.com/DPicillo/LDAPilot/releases/latest/download/LDAPilot-windows-amd64-installer.exe)**. The setup asks whether to install for you only (no admin rights needed) or for all users, and adds the WebView2 runtime if it is missing.
 
 Or install it for your user straight from PowerShell:
 
